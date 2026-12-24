@@ -19,7 +19,7 @@ Nothing is built yet: no `pyproject.toml`, plugin manifest or tests. Before buil
 ## Stack
 
 - Python 3.11+, managed with uv. Ruff lints and formats, ty checks types, pytest runs tests.
-- The scanner uses only the standard library at runtime. Development tools go in the uv dev group.
+- The installed plugin needs only Python 3.11+ and its standard library. Development tools go in the uv dev group.
 - The plugin sits at the repository root. `.claude-plugin/` holds `plugin.json` and `marketplace.json`.
 
 ## Commands
@@ -39,27 +39,35 @@ Before opening a pull request, run every check that applies and report any that 
 
 ## Code conventions
 
-Type everything. Use frozen dataclasses for facts and pure functions for checks. Every finding carries the file and line that prove it:
+Type everything. Use frozen dataclasses for facts and pure functions for checks. Every reason names the files behind it:
 
 ```python
 @dataclass(frozen=True)
-class Finding:
-    kind: str
-    components: tuple[str, ...]
-    evidence: tuple[ImportSite, ...]  # file and line of each import
+class Review:
+    before: str  # commit or saved starting point
+    after: str
+    verdict: Literal["better", "worse", "mixed", "no change"]
+    reasons: tuple[Reason, ...]  # at most three, each with its files
 ```
 
 ## Design decisions
 
-- Claude decides better or worse. The scanner supplies facts and never the verdict: a rules-only verdict matched reviewers on 3 of 20 real changes.
-- No numeric score. It hides the reason and gives Claude a number to game.
-- The scanner must give the same facts for the same code every time.
-- The picture and Claude's text view come from the same data, so they can't disagree.
+Settled:
+
+- Claude decides better or worse, not fixed rules. A rules-only verdict matched reviewers on 3 of 20 real changes.
+
+Proposed in the spec and awaiting the owner's approval. Follow these unless told otherwise, and move each one up when it is approved:
+
+- The verdict comes from a separate reviewer agent that did not write the code. It gives at most three reasons, each naming files, and no numeric score.
+- The scanner's facts draw the map and the trend. They are not given to the reviewer, because they did not improve its verdicts in testing.
+- Reviews run once per session after enough code has changed, and on request. They don't run after every turn.
+- Phase 1 is the reviewer agent, the review skill and saved verdicts. The scanner and map are phase 2.
+- The scanner gives the same facts for the same code every time, and the picture and Claude's text view are built from the same saved data.
 
 ## Boundaries
 
-- Never run the code being scanned, send it over the network, or edit the user's source files from a hook.
-- Ask before adding a runtime dependency or changing a saved data format.
+- Never run the code being scanned, send it to any service other than the user's own Claude Code, or edit the user's source files from a hook.
+- Ask before adding a runtime dependency, changing a saved data format or making reviews run more often.
 - Never skip a test, weaken an assertion or suppress a lint or type error to get a check to pass. This product exists to catch that.
 
 ## Gotchas
