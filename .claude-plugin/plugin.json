@@ -1,0 +1,11 @@
+{
+  "name": "betterworse",
+  "displayName": "Better Worse",
+  "version": "0.1.0",
+  "description": "Is your application's architecture getting better or worse, and where? A separate Claude reviews each change for structure, simplicity and verifiability.",
+  "author": { "name": "redswimmer", "url": "https://github.com/redswimmer" },
+  "homepage": "https://github.com/redswimmer/betterworse",
+  "repository": "https://github.com/redswimmer/betterworse",
+  "license": "MIT",
+  "keywords": ["architecture", "code-review", "maintainability"]
+}
