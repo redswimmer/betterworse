@@ -8,7 +8,7 @@ If a feature does not help answer that question, leave it out. Good codebase map
 
 <!-- Update this section when it stops being true. -->
 
-Nothing is built yet: no `pyproject.toml`, plugin manifest or tests. Before building, read the relevant section of the [product spec](https://claude.ai/artifact/PX75RxK1srPPgTGabFSboL). It is a private doc; if you can't open it, ask for that section rather than guessing.
+Phase 1 is built: the reviewer agent (`agents/reviewer.md`), the review skill (`skills/review/`) and saved reviews (`engine/`). Next, the owner judges 10 real changes to see whether the reviewer can be trusted. There is no scanner, map or hook yet. Before building, read the relevant section of the [product spec](https://claude.ai/artifact/PX75RxK1srPPgTGabFSboL). It is a private doc; if you can't open it, ask for that section rather than guessing.
 
 ## How to work
 
@@ -23,8 +23,6 @@ Nothing is built yet: no `pyproject.toml`, plugin manifest or tests. Before buil
 - The plugin sits at the repository root. `.claude-plugin/` holds `plugin.json` and `marketplace.json`.
 
 ## Commands
-
-The first four need `pyproject.toml`, and the last two need the plugin manifest.
 
 ```bash
 uv run pytest path/to/test_file.py   # the affected tests; drop the path for all of them
@@ -47,7 +45,7 @@ class Review:
     before: str  # commit or saved starting point
     after: str
     verdict: Literal["better", "worse", "mixed", "no change"]
-    reasons: tuple[Reason, ...]  # at most three, each with its files
+    marks: dict[str, Mark]  # structure, simplicity, verifiability; each with a reason and files
 ```
 
 ## Design decisions
@@ -55,10 +53,11 @@ class Review:
 Settled:
 
 - Claude decides better or worse, not fixed rules. A rules-only verdict matched reviewers on 3 of 20 real changes.
+- The reviewer gives three marks, one per lens: structure, simplicity and verifiability. Each is better, worse, mixed or no change, with a reason and files. There is no numeric score.
 
 Proposed in the spec and awaiting the owner's approval. Follow these unless told otherwise, and move each one up when it is approved:
 
-- The verdict comes from a separate reviewer agent that did not write the code. It gives at most three reasons, each naming files, and no numeric score.
+- The verdict comes from a separate reviewer agent that did not write the code. It is not told what the change was for, and it saves its own answer, so the author can't reword it.
 - The scanner's facts draw the map and the trend. They are not given to the reviewer, because they did not improve its verdicts in testing.
 - Reviews run once per session after enough code has changed, and on request. They don't run after every turn.
 - Phase 1 is the reviewer agent, the review skill and saved verdicts. The scanner and map are phase 2.
@@ -72,6 +71,7 @@ Proposed in the spec and awaiting the owner's approval. Follow these unless told
 
 ## Gotchas
 
+- After changing `agents/reviewer.md`, try it on changes with known answers before you trust it. The tests here cover the code around the reviewer, not its judgment.
 - Import scanning has to resolve relative imports and include imports inside functions. Keep `TYPE_CHECKING` imports separate, because they never run and create false loops.
 - Refresh on the `Stop` hook, not `SessionEnd`, which has a very short time limit and can't send feedback to Claude. When `stop_hook_active` is true, stay silent or the hook can loop.
 - Keep this file in `.claude/`. A `CLAUDE.md` at the plugin root makes `claude plugin validate --strict` fail.
