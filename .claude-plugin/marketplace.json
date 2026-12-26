@@ -1,0 +1,12 @@
+{
+  "name": "betterworse",
+  "description": "Better Worse: is your application's architecture getting better or worse, and where?",
+  "owner": { "name": "redswimmer" },
+  "plugins": [
+    {
+      "name": "betterworse",
+      "source": "./",
+      "description": "Reviews each change for structure, simplicity and verifiability, and says whether the architecture got better or worse."
+    }
+  ]
+}

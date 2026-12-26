@@ -1,0 +1,25 @@
+[project]
+name = "betterworse"
+version = "0.1.0"
+description = "Is your application's architecture getting better or worse, and where?"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["engine"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ty.environment]
+extra-paths = ["engine"]
